@@ -25,7 +25,7 @@ interface VocabularyEntry {
 
 interface WordLookupResponse {
   entry: VocabularyEntry | null
-  categories: { catId: number; catVal: boolean }[]
+  categories: { id: number; name: string; catVal: boolean }[]
 }
 
 const entriesByCategory = new Map<number, VocabularyEntry[]>()
@@ -432,7 +432,11 @@ function DataEntryPage({
 
     try {
       const lookup = await apiRequest<WordLookupResponse>(
-        `/api/entries/lookup?entry=${encodeURIComponent(entry)}`,
+        '/api/entries/lookup',
+        {
+          method: 'POST',
+          body: JSON.stringify({ ...form, entry, categoryIds }),
+        },
       )
       if (requestId !== wordLookupRequest.current) return
 
@@ -451,7 +455,7 @@ function DataEntryPage({
       setCategoryIds(
         lookup.categories
           .filter((category) => category.catVal)
-          .map((category) => category.catId),
+          .map((category) => category.id),
       )
     } catch (lookupError) {
       if (requestId !== wordLookupRequest.current) return
@@ -531,6 +535,7 @@ function DataEntryPage({
                     type="checkbox"
                     checked={categoryIds.includes(category.id)}
                     onChange={() => toggleCategory(category.id)}
+                    onBlur={() => void lookupWord(form.entry)}
                   />
                   <span>{category.name}</span>
                 </label>
