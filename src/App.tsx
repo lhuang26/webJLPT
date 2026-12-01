@@ -535,7 +535,6 @@ function DataEntryPage({
                     type="checkbox"
                     checked={categoryIds.includes(category.id)}
                     onChange={() => toggleCategory(category.id)}
-                    onBlur={() => void lookupWord(form.entry)}
                   />
                   <span>{category.name}</span>
                 </label>
@@ -553,11 +552,6 @@ function DataEntryPage({
                 value={form[field.key]}
                 maxLength={field.maxLength}
                 onChange={(event) => updateField(field.key, event.target.value)}
-                onBlur={
-                  field.key === 'entry'
-                    ? (event) => void lookupWord(event.currentTarget.value)
-                    : undefined
-                }
                 lang={field.key === 'hiragana' || field.key === 'katakana' ? 'ja' : undefined}
                 autoComplete="off"
               />
@@ -565,13 +559,23 @@ function DataEntryPage({
           ))}
         </div>
 
-        <button
-          type="submit"
-          className="button button-primary submit-button"
-          disabled={saving || lookingUpWord || categoriesLoading}
-        >
-          {lookingUpWord ? 'Looking up…' : saving ? 'Saving…' : 'Save vocabulary'}
-        </button>
+        <div className="entry-actions">
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={saving || lookingUpWord || categoriesLoading || !form.entry.trim()}
+            onClick={() => void lookupWord(form.entry)}
+          >
+            {lookingUpWord ? 'Retrieving…' : 'Retrieve'}
+          </button>
+          <button
+            type="submit"
+            className="button button-primary"
+            disabled={saving || lookingUpWord || categoriesLoading}
+          >
+            {saving ? 'Saving…' : 'Save vocabulary'}
+          </button>
+        </div>
       </form>
     </section>
   )

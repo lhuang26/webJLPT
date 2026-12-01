@@ -394,8 +394,10 @@
   gap: 16px;
 }
 
-.submit-button {
-  width: 100%;
+.entry-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .site-footer {
